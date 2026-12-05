@@ -1,0 +1,303 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Chill Hub user profile without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Display name (2-40 chars)" },
+        "bio": { "type": "string", "description": "User biography (0-300 chars)" },
+        "avatarData": { "type": "string", "description": "Avatar URL or compressed Base64 data URI" },
+        "channelId": { "type": "string", "description": "Owned channel document ID if created" },
+        "suspended": { "type": "boolean", "description": "Admin moderation suspension flag" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "username", "bio", "suspended", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Creator channel with branding and aggregate metrics.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "Channel display name" },
+        "handle": { "type": "string", "description": "Unique lowercase handle" },
+        "description": { "type": "string", "description": "Channel description" },
+        "logoData": { "type": "string", "description": "Logo URL or Base64 data URI" },
+        "bannerData": { "type": "string", "description": "Banner URL or Base64 data URI" },
+        "subscriberCount": { "type": "integer", "description": "Total subscribers" },
+        "totalViews": { "type": "integer", "description": "Total views across uploads" },
+        "totalWatchSeconds": { "type": "integer", "description": "Accumulated watch time in seconds" },
+        "suspended": { "type": "boolean", "description": "Admin moderation flag" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "handle", "description", "subscriberCount", "totalViews", "totalWatchSeconds", "suspended", "createdAt", "updatedAt"]
+    },
+    "HandleReservation": {
+      "title": "HandleReservation",
+      "description": "Unique handle index preventing duplicate channel handles.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "ownerId", "createdAt"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Long-form video or vertical Short/Reel.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelLogo": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "format": { "type": "string", "enum": ["VIDEO", "SHORT"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "videoUrl": { "type": "string" },
+        "chunkedInFirestore": { "type": "boolean" },
+        "chunkCount": { "type": "integer" },
+        "thumbnailData": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "watchSeconds": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "dislikesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channelId", "channelName", "channelHandle", "title", "description", "category", "tags", "format", "visibility", "videoUrl", "chunkedInFirestore", "chunkCount", "durationSeconds", "viewsCount", "watchSeconds", "likesCount", "dislikesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "VideoChunk": {
+      "title": "VideoChunk",
+      "description": "Base64 media chunk for cross-user playback of uploaded clips.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "index": { "type": "integer" },
+        "data": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "visibility", "index", "data", "createdAt"]
+    },
+    "VideoReaction": {
+      "title": "VideoReaction",
+      "description": "Per-user like or dislike state on a video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["LIKE", "DISLIKE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Real-time comment on a video or Short.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "videoVisibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "videoOwnerId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "videoVisibility", "videoOwnerId", "authorId", "authorName", "text", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour expiring photo or video story.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["PHOTO", "VIDEO"] },
+        "mediaUrl": { "type": "string" },
+        "caption": { "type": "string" },
+        "active": { "type": "boolean" },
+        "expiresAtMillis": { "type": "integer" },
+        "viewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channelId", "authorName", "mediaType", "mediaUrl", "caption", "active", "expiresAtMillis", "viewCount", "createdAt"]
+    },
+    "StoryView": {
+      "title": "StoryView",
+      "description": "Tracks viewers for a story.",
+      "type": "object",
+      "properties": {
+        "storyOwnerId": { "type": "string" },
+        "viewerId": { "type": "string" },
+        "viewerName": { "type": "string" },
+        "viewerAvatar": { "type": "string" },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storyOwnerId", "viewerId", "viewerName", "viewedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription to a creator channel.",
+      "type": "object",
+      "properties": {
+        "subscriberId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelOwnerId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "channelHandle": { "type": "string" },
+        "channelLogo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriberId", "channelId", "channelOwnerId", "channelName", "channelHandle", "createdAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User-saved video playlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "description", "videoIds", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification for subscriptions, likes, comments, new videos, and story views.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorAvatar": { "type": "string" },
+        "type": { "type": "string", "enum": ["SUBSCRIBER", "LIKE", "COMMENT", "NEW_VIDEO", "STORY_VIEW"] },
+        "targetId": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "targetId", "message", "read", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Platform content category managed by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "enabled", "sortOrder", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User moderation report for videos, channels, or stories.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["VIDEO", "CHANNEL", "STORY"] },
+        "targetId": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "REVIEWED", "DISMISSED", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetTitle", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Designated platform administrator UID record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profiles"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Per-user notifications inbox"
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "Per-user saved video playlists"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role records"
+    },
+    "/handles/{handle}": {
+      "schema": { "$ref": "#/entities/HandleReservation" },
+      "description": "Unique handle reservation index"
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Creator channels"
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Public, unlisted, and private videos and Shorts"
+    },
+    "/videos/{videoId}/chunks/{chunkIndex}": {
+      "schema": { "$ref": "#/entities/VideoChunk" },
+      "description": "Chunked media bytes for uploaded clips"
+    },
+    "/videos/{videoId}/reactions/{userId}": {
+      "schema": { "$ref": "#/entities/VideoReaction" },
+      "description": "Per-user like/dislike state"
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Video and Short comments"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour expiring stories"
+    },
+    "/stories/{storyId}/views/{viewerId}": {
+      "schema": { "$ref": "#/entities/StoryView" },
+      "description": "Story view receipts"
+    },
+    "/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "User-to-channel subscriptions"
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Platform video categories"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Content moderation reports"
+    }
+  }
+}
